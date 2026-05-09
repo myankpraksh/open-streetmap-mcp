@@ -208,6 +208,43 @@ npx @modelcontextprotocol/inspector uv --directory /path/to/osm-mcp-server run o
 
 Upon launching, the Inspector will display a URL that you can access in your browser to begin debugging.
 
+## Hosting Over SSE
+
+This project ships as a stdio MCP server by default, which is great for Claude Desktop and other local hosts. For platforms like Railway, Render, Fly.io, or similar free containers, you can expose the same server over SSE with the ASGI wrapper in `src/osm_mcp_server/web.py`.
+
+### Start Command
+
+Use an ASGI server such as `uvicorn`:
+
+```bash
+uvicorn osm_mcp_server.web:app --host 0.0.0.0 --port $PORT
+```
+
+If your provider does not set `PORT`, use `8000`.
+
+### Transport
+
+The hosted app defaults to SSE. If you want to try the newer Streamable HTTP transport instead, set:
+
+```bash
+MCP_TRANSPORT=streamable-http
+```
+
+### Railway Example
+
+1. Connect the repo to Railway.
+2. Set the start command to `uvicorn osm_mcp_server.web:app --host 0.0.0.0 --port $PORT`.
+3. Leave `MCP_TRANSPORT` unset for SSE, or set it to `streamable-http` for the newer transport.
+4. Deploy.
+
+Your MCP endpoint will typically be available at the service URL plus `/sse` for SSE transport.
+
+### Notes
+
+- SSE works, but the MCP Python SDK docs now say it is being superseded by Streamable HTTP.
+- Your tool logic does not need to change; only the transport layer changes.
+- If you add browser-based clients later, you may need CORS and header exposure for the session header, depending on the transport you use.
+
 
 
 
